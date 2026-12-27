@@ -134,7 +134,7 @@
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
         return;
       } catch (error) {
-        console.warn('Layout Shot: trying the extension frame,', error);
+        console.warn('Akio Chrome Screenshot: trying the extension frame,', error);
       }
     }
     await copyFromExtensionFrame(png, container);
@@ -181,7 +181,33 @@
       right: r.right - view.left,
       bottom: r.bottom - view.top,
     }));
-    return { view, screen, nodes };
+    return { view, screen, nodes, surfaces: findSurfaces(nodes, screen) };
+  }
+
+  // Canvases with something to recognise in them. `isApp` marks those that hold the whole
+  // interface, like Flutter apps: there a part is picked right away. In others, such as
+  // charts, the canvas itself comes first and its parts are a turn of the wheel away.
+  function findSurfaces(nodes, screen) {
+    const surfaces = new Map();
+    for (const node of nodes) {
+      if (node.hidden || node.el.localName !== 'canvas' || areaOf(node.rect) < 64 * 64) continue;
+      const flutter = findAncestor(node, ({ el }) => el.localName === 'flutter-view' || el.localName === 'flt-glass-pane');
+      if (flutter) {
+        surfaces.set(flutter.el, { node: flutter, rect: flutter.rect, isApp: true, pieces: null });
+        continue;
+      }
+      if (node.el.parentElement?.querySelector('video')) continue; // shows the video
+      // Behind an ordinary page a large canvas is only decoration.
+      const overlaid = nodes.filter((other) => other.text && !other.hidden && isBigEnough(intersect(other.text, node.rect)));
+      const isApp = overlaid.length <= 3 && areaOf(node.rect) >= areaOf(screen) * 0.5;
+      if (isApp || !overlaid.length) surfaces.set(node.el, { node, rect: node.rect, isApp, pieces: null });
+    }
+    return [...surfaces.values()];
+  }
+
+  function findAncestor(node, test) {
+    for (let next = node.parent; next; next = next.parent) if (test(next)) return next;
+    return null;
   }
 
   // Every visible box of a document, bottom to top. Each node holds:
@@ -513,8 +539,8 @@
     widthOf(rect) >= widthOf(screen) * 0.9 && heightOf(rect) >= heightOf(screen) * 0.9;
 
   // Tight on purpose: among tiny elements, one pixel is a level of its own.
-  function looksSame(a, b) {
-    return ['left', 'top', 'right', 'bottom'].every((side) => Math.abs(a[side] - b[side]) <= 0.5);
+  function looksSame(a, b, margin = 0.5) {
+    return ['left', 'top', 'right', 'bottom'].every((side) => Math.abs(a[side] - b[side]) <= margin);
   }
 
   // --------------------------------------------------------------- picking
@@ -524,7 +550,48 @@
 
   // Returns the selections available at a point, smallest first, and the index of the
   // best one. The rest are what the wheel steps through.
-  function pickAt({ nodes, screen }, x, y) {
+  function pickAt(recorded, x, y) {
+    const picked = pickElement(recorded, x, y);
+    const surface = recorded.surfaces?.find(({ rect, pieces }) => pieces && contains(rect, x, y));
+    const pieces = surface?.pieces.filter(({ rect }) => contains(rect, x, y));
+    if (!pieces?.length) return picked;
+
+    const element = picked.chain[picked.best];
+    const piece = surface.isApp && isBackdrop(element, surface, x, y) ? pickPiece(pieces) : null;
+    const best = piece ?? element;
+    const chain = [best];
+    for (const node of [...picked.chain, ...pieces]) {
+      if (!chain.some((other) => looksSame(other.rect, node.rect, node.el ? 0.5 : 1.5))) chain.push(node);
+    }
+    chain.sort((a, b) => areaOf(a.rect) - areaOf(b.rect));
+    return { chain, best: chain.indexOf(best) };
+  }
+
+  // Whether an element is just what a canvas app is drawn on, rather than a real part of
+  // it such as a text field or an embedded video.
+  function isBackdrop(node, surface, x, y) {
+    if (!node || node === surface.node || node.el.localName === 'canvas' || isInside(surface.node, node)) return true;
+    if (areaOf(node.rect) >= areaOf(surface.rect) * 0.5) return true;
+    return !node.media && !hasTextAt(node, x, y) && node.kids > 0;
+  }
+
+  // Same preferences as for elements: a small control whole, then the text or picture under
+  // the pointer, then the card around it.
+  function pickPiece(pieces) {
+    const bySize = [...pieces].sort((a, b) => areaOf(a.rect) - areaOf(b.rect));
+    const box = bySize.find(({ kind }) => kind === 'box');
+    if (box?.unit) return box;
+    const isWithin = ({ rect }) => !box || areaOf(rect) <= areaOf(box.rect);
+    const label = bySize.find(({ kind, unit }) => kind === 'row' && unit);
+    if (label && isWithin(label)) return label;
+    const text = bySize.findLast(({ kind }) => kind === 'text'); // the paragraph, not the line
+    const image = bySize.find(({ kind }) => kind === 'image');
+    const [content] = [text, image].filter((piece) => piece && isWithin(piece))
+      .sort((a, b) => areaOf(a.rect) - areaOf(b.rect));
+    return content ?? box ?? null;
+  }
+
+  function pickElement({ nodes, screen }, x, y) {
     const stack = nodes.filter((node) => !node.hidden && contains(node.rect, x, y) &&
       (!node.parts || node.parts.some((part) => contains(part, x, y)))).reverse();
     if (!stack.length) return { chain: [], best: 0 };
@@ -617,7 +684,10 @@
     return unit;
   }
 
-  function describe(el) {
+  const PIECE_NAMES = { box: 'khung', text: 'chữ', image: 'hình', row: 'hàng', group: 'nhóm' };
+
+  function describe({ el, kind }) {
+    if (!el) return PIECE_NAMES[kind];
     const id = el.id ? `#${el.id}` : '';
     const classes = Array.from(el.classList).slice(0, 2).map((name) => `.${name}`).join('');
     return el.localName + id + classes;
@@ -741,6 +811,7 @@
     let press = null;
     let scrolled = 0;
     let busy = false;
+    let pointer = null;
 
     const currentRect = () => region ?? chain[level]?.rect ?? null;
 
@@ -756,7 +827,7 @@
       box.style.height = `${px.height / scale}px`;
       if (!rect) return;
 
-      name.textContent = region ? '' : describe(chain[level].el);
+      name.textContent = region ? '' : describe(chain[level]);
       name.hidden = Boolean(region);
       size.textContent = `${px.width} × ${px.height}`;
       const gap = 6;
@@ -768,7 +839,35 @@
       label.style.left = `${Math.max(0, Math.min(rect.left, view.width - width))}px`;
     }
 
+    async function recognise(surface) {
+      surface.pieces = []; // started
+      const px = toPixels(surface.rect, scale, bitmap);
+      if (!px.width || !px.height) return;
+      const context = crop(bitmap, px).getContext('2d');
+      const image = context.getImageData(0, 0, px.width, px.height, { colorSpace: 'srgb' });
+      const rest = async () => {
+        await new Promise((done) => setTimeout(done));
+        if (overlay !== api) throw new DOMException('Closed', 'AbortError');
+      };
+      const found = await globalThis.__layoutShotPixels.findPieces(image, scale, rest);
+      surface.pieces = found.map(({ kind, unit, rect }) => ({ kind, unit, rect: {
+        left: (rect.left + px.x) / scale,
+        top: (rect.top + px.y) / scale,
+        right: (rect.right + px.x) / scale,
+        bottom: (rect.bottom + px.y) / scale,
+      } }));
+      if (pointer && !press && !busy) hover(pointer.x, pointer.y);
+    }
+
+    function recogniseIfNeeded(surface) {
+      if (surface.pieces) return;
+      recognise(surface).catch((error) => {
+        if (error.name !== 'AbortError') console.error('Akio Chrome Screenshot:', error);
+      });
+    }
+
     function hover(x, y) {
+      for (const surface of recorded.surfaces) if (contains(surface.rect, x, y)) recogniseIfNeeded(surface);
       const { chain: options, best } = pickAt(recorded, x, y);
       const kept = pinned ? options.findIndex((node) => looksSame(node.rect, pinned)) : -1;
       if (kept < 0) pinned = null;
@@ -801,7 +900,7 @@
           await copyPng(await encode(image, 'png'), dialog);
           copied = true;
         } catch (error) {
-          console.error('Layout Shot:', error);
+          console.error('Akio Chrome Screenshot:', error);
           if (!wantsFile) {
             showToast('Không chép được ảnh: trang này có thể đang chặn clipboard');
             busy = false;
@@ -820,7 +919,7 @@
         else if (name) showToast(`${copied ? 'Đã chép và lưu' : 'Đã lưu'} ${name}`);
         else if (copied) showToast(`Đã chép ảnh ${px.width} × ${px.height} px`);
       } catch (error) {
-        console.error('Layout Shot:', error);
+        console.error('Akio Chrome Screenshot:', error);
         showToast(copied ? 'Đã chép ảnh, nhưng không lưu được file' : 'Không lưu được file');
       }
     }
@@ -838,6 +937,7 @@
     function onMove(event) {
       if (busy) return;
       const { x, y } = at(event);
+      pointer = { x, y };
       if (!press) return hover(x, y);
       if (!region && Math.hypot(x - press.x, y - press.y) < DRAG_THRESHOLD) return;
       region = intersect(screen, {
@@ -896,6 +996,8 @@
     const api = { close };
     render();
     dialog.showModal();
+    // After this function returns and the overlay is registered.
+    setTimeout(() => recorded.surfaces.filter(({ isApp }) => isApp).forEach(recogniseIfNeeded));
     return api;
   }
 

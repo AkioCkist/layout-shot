@@ -1,4 +1,4 @@
-# Layout Shot
+# Akio Chrome Screenshot
 
 A Chrome extension that takes screenshots by page element, like the built-in tool in Firefox and Zen. Press `Ctrl+Shift+S`, point at anything on the page, and click. The image goes to your clipboard, to a file, or both.
 
@@ -6,18 +6,19 @@ A Chrome extension that takes screenshots by page element, like the built-in too
 
 - **Frozen frame.** The page is captured the moment you press the shortcut, so hover menus, tooltips and moving content stay selectable.
 - **Picks what you see.** Transparent click-catchers, shaded overlays and hidden layers are looked through, so pointing at a video selects the video, not the player's wrapper.
+- **Works on canvas apps.** Apps that draw their whole interface on a canvas, such as Flutter web apps, have no elements to pick. Akio Chrome Screenshot recognizes their cards, buttons, text and icons in the image instead.
 - **Every layer within reach.** Scroll to step through the elements under the pointer, from the smallest one up to the whole visible page.
 - **Full screen resolution.** Images are cropped from a lossless capture without resizing, at any display scale or page zoom.
 - **Private.** Everything runs locally. The extension makes no network requests and can only access a page when you invoke it.
 
 ## Install
 
-Layout Shot is not on the Chrome Web Store. It needs Chrome 127 or later.
+Akio Chrome Screenshot is not on the Chrome Web Store. It needs Chrome 127 or later.
 
 1. Download or clone this repository.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the repository folder.
-4. Pin the Layout Shot icon to the toolbar to reach the settings menu.
+4. Pin the Akio Chrome Screenshot icon to the toolbar to reach the settings menu.
 
 If the shortcut does nothing, another extension may already use it. Assign it at `chrome://extensions/shortcuts`.
 
@@ -51,7 +52,8 @@ Clipboard images are always PNG.
 ## Limitations
 
 - Only the visible part of the page is captured. Elements taller than the window are cut off.
-- Cross-origin iframes, SVGs and canvases are selected as a whole.
+- Cross-origin iframes and SVGs are selected as a whole.
+- In canvas apps, parts are recognized by how they look. Something without a visible edge, or inside a detailed picture, can be missed; drag to select it instead.
 - Chrome blocks extensions on `chrome://` pages, the Chrome Web Store and the built-in PDF viewer.
 - Chrome only lets extensions save inside the Downloads folder. Turn on "Ask where to save" to pick another location.
 - A few sites forbid clipboard access through their `Permissions-Policy` header. Saving to a file still works there.
@@ -72,8 +74,13 @@ Clipboard images are always PNG.
 | --- | --- |
 | `background.js` | Handles the shortcut, captures the tab and saves files |
 | `content.js` | Records the page layout, picks elements and draws the overlay |
+| `pixels.js` | Recognizes cards, text and icons in interfaces drawn on a canvas |
 | `popup.html`, `popup.js` | Settings menu |
 | `settings.js` | Default settings, shared by the menu and the service worker |
 | `clipboard.html`, `clipboard.js` | Copies images on `http://` pages, where the clipboard API is unavailable |
 
 There is no build step and there are no dependencies. After editing a file, click the reload button on `chrome://extensions`.
+
+## Author
+
+Trần Ngọc Quân ([AkioCkist](https://github.com/AkioCkist))

@@ -5,7 +5,7 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   try {
     await capture(tab);
   } catch (error) {
-    console.warn('Layout Shot:', error);
+    console.warn('Akio Chrome Screenshot:', error);
     await explainFailure(tab);
   }
 });
@@ -28,7 +28,7 @@ async function capture(tab) {
   // overlay was already open and has now been dismissed.
   const [{ result }] = await chrome.scripting.executeScript({
     target: { tabId: tab.id },
-    files: ['content.js'],
+    files: ['pixels.js', 'content.js'],
   });
   if (result !== 'ready') return;
 
