@@ -1,8 +1,30 @@
 const form = document.getElementById('settings');
 const captureError = document.getElementById('capture-error');
 const folderError = document.getElementById('folder-error');
+const tools = document.querySelectorAll('.tool');
+const toolButtons = document.querySelectorAll('nav [data-tool]');
+
+// Reopens on the tool used last. localStorage is synchronous, so the menu does not flicker.
+showTool(localStorage.getItem('tool'));
+for (const button of toolButtons) {
+  button.addEventListener('click', () => {
+    showTool(button.dataset.tool);
+    localStorage.setItem('tool', button.dataset.tool);
+  });
+}
+document.getElementById('version').textContent = chrome.runtime.getManifest().version;
 
 init();
+
+function showTool(id) {
+  const current = document.querySelector(`.tool[id="${id}"]`) ?? tools[0];
+  for (const tool of tools) tool.hidden = tool !== current;
+  for (const button of toolButtons) {
+    if (button.dataset.tool === current.id) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  }
+  form.scrollTop = 0;
+}
 
 async function init() {
   const settings = await loadSettings();
@@ -25,18 +47,22 @@ async function init() {
   document.getElementById('shortcut').textContent = shortcut || 'chưa có phím tắt';
 }
 
-// Shows only the rows that matter for the current choices.
+// Shows only the rows that matter for the current choices, and which tools are on.
 function refresh() {
   const { output, format, askWhere, quality, dim } = form.elements;
   const visible = {
     clipboard: output.value !== 'file',
     file: output.value !== 'clipboard',
-    png: format.value === 'png',
-    lossy: format.value !== 'png',
-    'fixed-folder': !askWhere.checked,
+    lossy: output.value !== 'clipboard' && format.value !== 'png',
+    'fixed-folder': output.value !== 'clipboard' && !askWhere.checked,
   };
   for (const row of document.querySelectorAll('[data-when]')) row.hidden = !visible[row.dataset.when];
-  for (const slider of [quality, dim]) slider.previousElementSibling.value = `${slider.value}%`;
+  for (const slider of [quality, dim]) slider.nextElementSibling.value = `${slider.value}%`;
+  for (const badge of document.querySelectorAll('[data-state]')) {
+    const on = form.elements[badge.dataset.state].checked;
+    badge.textContent = on ? 'Bật' : 'Tắt';
+    badge.classList.toggle('on', on);
+  }
 }
 
 form.addEventListener('submit', (event) => event.preventDefault());
@@ -64,6 +90,7 @@ async function capture() {
 }
 
 function showCaptureError() {
+  showTool('screenshot');
   captureError.textContent =
     'Chrome không cho extension chụp trang này. Hãy thử ở một trang web thường (http, https).';
   captureError.hidden = false;

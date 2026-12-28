@@ -1,4 +1,4 @@
-// Shared by the service worker and the popup.
+// Shared by the service worker, the popup and facebook.js.
 
 const DEFAULT_SETTINGS = {
   output: 'clipboard', // 'clipboard' | 'file' | 'both'
@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS = {
   askWhere: false,
   dim: 45, // percent
   showHint: true,
+  hideFacebookPanel: true,
 };
 
 function loadSettings() {

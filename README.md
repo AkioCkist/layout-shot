@@ -9,7 +9,11 @@ A Chrome extension built to hold several tools in one place. The first tool take
 - **Works on canvas apps.** Apps that draw their whole interface on a canvas, such as Flutter web apps, have no elements to pick. Akio Chrome Extension recognizes their cards, buttons, text and icons in the image instead.
 - **Every layer within reach.** Scroll to step through the elements under the pointer, from the smallest one up to the whole visible page.
 - **Full screen resolution.** Images are cropped from a lossless capture without resizing, at any display scale or page zoom.
-- **Private.** Everything runs locally. The extension makes no network requests and can only access a page when you invoke it.
+- **Private.** Everything runs locally. The extension makes no network requests, and the screenshot tool can only access a page when you invoke it.
+
+## Facebook photo tool
+
+Opens Facebook photos without the reactions and comments panel, so the photo gets the whole window. Click `«` next to the zoom buttons to bring the panel back and `»` to hide it again; your choice stays until the page is reloaded. The tool is on by default and can be turned off in the menu.
 
 ## Install
 
@@ -35,7 +39,7 @@ If the shortcut does nothing, another extension may already use it. Assign it at
 
 ## Settings
 
-Click the toolbar icon to open the menu. The interface is currently in Vietnamese.
+Click the toolbar icon to open the menu. Tools are listed on the left, and each one has its own settings on the right. The interface is currently in Vietnamese.
 
 | Setting | Label in the menu | Options |
 | --- | --- | --- |
@@ -46,6 +50,7 @@ Click the toolbar icon to open the menu. The interface is currently in Vietnames
 | Folder | Thư mục lưu | A folder inside Downloads, `Screenshots` by default |
 | Backdrop darkness | Độ tối nền | 10–80% |
 | Show hints | Hiện gợi ý thao tác | On or off |
+| Facebook photo tool | Ẩn bình luận khi xem ảnh | On (default) or off |
 
 Clipboard images are always PNG.
 
@@ -67,6 +72,7 @@ Clipboard images are always PNG.
 | `clipboardWrite` | Copy images |
 | `downloads` | Save images |
 | `storage` | Remember your settings |
+| Access to `facebook.com` | Hide the panel next to photos; runs on every Facebook page, does nothing outside the photo viewer |
 
 ## How it works
 
@@ -75,8 +81,9 @@ Clipboard images are always PNG.
 | `background.js` | Handles the shortcut, captures the tab and saves files |
 | `content.js` | Records the page layout, picks elements and draws the overlay |
 | `pixels.js` | Recognizes cards, text and icons in interfaces drawn on a canvas |
+| `facebook.js`, `facebook.css` | Hides the panel next to Facebook photos and adds the button |
 | `popup.html`, `popup.js` | Settings menu |
-| `settings.js` | Default settings, shared by the menu and the service worker |
+| `settings.js` | Default settings, shared by the menu, the service worker and `facebook.js` |
 | `clipboard.html`, `clipboard.js` | Copies images on `http://` pages, where the clipboard API is unavailable |
 
 There is no build step and there are no dependencies. After editing a file, click the reload button on `chrome://extensions`.

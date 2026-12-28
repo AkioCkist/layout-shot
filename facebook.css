@@ -1,0 +1,13 @@
+/* facebook.js sets the attribute only while a photo is open. */
+html[data-akio-hide-panel] [role="complementary"] { display: none !important; }
+
+#akio-panel-toggle {
+  flex: none; align-self: center; box-sizing: border-box;
+  width: 36px; height: 36px; margin: 6px; padding: 8px;
+  border: 0; border-radius: 50%; cursor: pointer;
+  background: rgb(0 0 0 / .4); color: #fff;
+}
+#akio-panel-toggle:hover { background: rgb(70 70 70 / .8); }
+#akio-panel-toggle:focus-visible { outline: 2px solid #fff; }
+#akio-panel-toggle svg { display: block; width: 20px; height: 20px; }
+html[data-akio-hide-panel] #akio-panel-toggle svg { transform: scaleX(-1); }
