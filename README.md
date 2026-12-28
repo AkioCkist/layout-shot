@@ -1,24 +1,24 @@
-# Akio Chrome Screenshot
+# Akio Chrome Extension
 
-A Chrome extension that takes screenshots by page element, like the built-in tool in Firefox and Zen. Press `Ctrl+Shift+S`, point at anything on the page, and click. The image goes to your clipboard, to a file, or both.
+A Chrome extension built to hold several tools in one place. The first tool takes screenshots by page element, like the built-in one in Firefox and Zen: press `Ctrl+Shift+S`, point at anything on the page, and click. The image goes to your clipboard, to a file, or both.
 
-## Features
+## Screenshot tool
 
 - **Frozen frame.** The page is captured the moment you press the shortcut, so hover menus, tooltips and moving content stay selectable.
 - **Picks what you see.** Transparent click-catchers, shaded overlays and hidden layers are looked through, so pointing at a video selects the video, not the player's wrapper.
-- **Works on canvas apps.** Apps that draw their whole interface on a canvas, such as Flutter web apps, have no elements to pick. Akio Chrome Screenshot recognizes their cards, buttons, text and icons in the image instead.
+- **Works on canvas apps.** Apps that draw their whole interface on a canvas, such as Flutter web apps, have no elements to pick. Akio Chrome Extension recognizes their cards, buttons, text and icons in the image instead.
 - **Every layer within reach.** Scroll to step through the elements under the pointer, from the smallest one up to the whole visible page.
 - **Full screen resolution.** Images are cropped from a lossless capture without resizing, at any display scale or page zoom.
 - **Private.** Everything runs locally. The extension makes no network requests and can only access a page when you invoke it.
 
 ## Install
 
-Akio Chrome Screenshot is not on the Chrome Web Store. It needs Chrome 127 or later.
+Akio Chrome Extension is not on the Chrome Web Store. It needs Chrome 127 or later.
 
 1. Download or clone this repository.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the repository folder.
-4. Pin the Akio Chrome Screenshot icon to the toolbar to reach the settings menu.
+4. Pin the Akio Chrome Extension icon to the toolbar to reach the settings menu.
 
 If the shortcut does nothing, another extension may already use it. Assign it at `chrome://extensions/shortcuts`.
 

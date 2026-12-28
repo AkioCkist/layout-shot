@@ -134,7 +134,7 @@
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
         return;
       } catch (error) {
-        console.warn('Akio Chrome Screenshot: trying the extension frame,', error);
+        console.warn('Akio Chrome Extension: trying the extension frame,', error);
       }
     }
     await copyFromExtensionFrame(png, container);
@@ -862,7 +862,7 @@
     function recogniseIfNeeded(surface) {
       if (surface.pieces) return;
       recognise(surface).catch((error) => {
-        if (error.name !== 'AbortError') console.error('Akio Chrome Screenshot:', error);
+        if (error.name !== 'AbortError') console.error('Akio Chrome Extension:', error);
       });
     }
 
@@ -900,7 +900,7 @@
           await copyPng(await encode(image, 'png'), dialog);
           copied = true;
         } catch (error) {
-          console.error('Akio Chrome Screenshot:', error);
+          console.error('Akio Chrome Extension:', error);
           if (!wantsFile) {
             showToast('Không chép được ảnh: trang này có thể đang chặn clipboard');
             busy = false;
@@ -919,7 +919,7 @@
         else if (name) showToast(`${copied ? 'Đã chép và lưu' : 'Đã lưu'} ${name}`);
         else if (copied) showToast(`Đã chép ảnh ${px.width} × ${px.height} px`);
       } catch (error) {
-        console.error('Akio Chrome Screenshot:', error);
+        console.error('Akio Chrome Extension:', error);
         showToast(copied ? 'Đã chép ảnh, nhưng không lưu được file' : 'Không lưu được file');
       }
     }

@@ -5,7 +5,7 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   try {
     await capture(tab);
   } catch (error) {
-    console.warn('Akio Chrome Screenshot:', error);
+    console.warn('Akio Chrome Extension:', error);
     await explainFailure(tab);
   }
 });
