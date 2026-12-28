@@ -9,6 +9,8 @@ const DEFAULT_SETTINGS = {
   dim: 45, // percent
   showHint: true,
   hideFacebookPanel: true,
+  pageFolder: 'Pages', // like folder, for saved pages
+  pageAskWhere: false,
 };
 
 function loadSettings() {

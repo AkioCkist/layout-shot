@@ -9,7 +9,22 @@ A Chrome extension built to hold several tools in one place. The first tool take
 - **Works on canvas apps.** Apps that draw their whole interface on a canvas, such as Flutter web apps, have no elements to pick. Akio Chrome Extension recognizes their cards, buttons, text and icons in the image instead.
 - **Every layer within reach.** Scroll to step through the elements under the pointer, from the smallest one up to the whole visible page.
 - **Full screen resolution.** Images are cropped from a lossless capture without resizing, at any display scale or page zoom.
-- **Private.** Everything runs locally. The extension makes no network requests, and the screenshot tool can only access a page when you invoke it.
+- **Private.** Everything runs locally. The screenshot tool makes no network requests and only reads a page when you invoke it.
+
+## Page saver
+
+Right-click a page and choose **Lưu trang này thành một file HTML**, or use the button in the menu. The page is saved as one HTML file that shows what was on screen at that moment, and opens without a connection even if the site is gone.
+
+- **Everything in one file.** Styles, images, fonts and frames are embedded, including frames from other sites.
+- **Dynamic pages.** The current state is saved: loaded data, typed text, open dialogs, scroll positions and shadow DOM.
+- **Canvas and WebGL.** Charts, maps and canvas apps are saved as pictures. Videos are saved as their current frame.
+- **Scripts are kept but never run.** Running them again would contact the server and replace the saved content. A policy in the file also blocks all network requests.
+
+What to know:
+
+- Content the page has not loaded yet, such as posts further down a feed, is not in the file. Scroll to it first.
+- A canvas the page is not allowed to read is photographed from the screen, so only its visible part is saved, and the page flashes briefly.
+- Password and hidden fields are left empty, but the file still holds whatever your account shows, and scripts may contain session data. Think before sharing it.
 
 ## Facebook photo tool
 
@@ -50,6 +65,8 @@ Click the toolbar icon to open the menu. Tools are listed on the left, and each 
 | Folder | Thư mục lưu | A folder inside Downloads, `Screenshots` by default |
 | Backdrop darkness | Độ tối nền | 10–80% |
 | Show hints | Hiện gợi ý thao tác | On or off |
+| Page saver: ask where to save | Hỏi nơi lưu mỗi lần | Opens a save dialog for every page |
+| Page saver: folder | Thư mục lưu | A folder inside Downloads, `Pages` by default |
 | Facebook photo tool | Ẩn bình luận khi xem ảnh | On (default) or off |
 
 Clipboard images are always PNG.
@@ -70,9 +87,12 @@ Clipboard images are always PNG.
 | --- | --- |
 | `activeTab`, `scripting` | Capture the current tab and show the selection overlay, only when you ask |
 | `clipboardWrite` | Copy images |
-| `downloads` | Save images |
+| `downloads` | Save images and pages |
 | `storage` | Remember your settings |
-| Access to `facebook.com` | Hide the panel next to photos; runs on every Facebook page, does nothing outside the photo viewer |
+| `pageCapture`, access to all sites | Save a page with its frames, and fetch files it loads from other sites; only when you ask |
+| `offscreen`, `contextMenus` | Put the saved page together, and add the right-click command |
+
+The Facebook tool runs on every `facebook.com` page and does nothing outside the photo viewer.
 
 ## How it works
 
@@ -81,6 +101,10 @@ Clipboard images are always PNG.
 | `background.js` | Handles the shortcut, captures the tab and saves files |
 | `content.js` | Records the page layout, picks elements and draws the overlay |
 | `pixels.js` | Recognizes cards, text and icons in interfaces drawn on a canvas |
+| `page-save.js` | Runs the page saver, in the service worker |
+| `page-snapshot.js` | Records the state of each frame of a page |
+| `page-build.html`, `page-build.js` | Joins the record and the page's files into one HTML file |
+| `page-files.js` | Fetches a file, shared by the two above |
 | `facebook.js`, `facebook.css` | Hides the panel next to Facebook photos and adds the button |
 | `popup.html`, `popup.js` | Settings menu |
 | `settings.js` | Default settings, shared by the menu, the service worker and `facebook.js` |

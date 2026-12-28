@@ -64,13 +64,14 @@
   .link { padding: 0; border: 0; background: none; color: var(--accent); }
   .link:hover { text-decoration: underline; }
 
-  #capture {
+  .primary {
     display: flex; justify-content: space-between; align-items: center; width: 100%;
     padding: 10px 14px; border: 0; border-radius: 9px;
     background: #f2b53a; color: #241800; font-size: 14px; font-weight: 600;
   }
-  #capture:hover { background: #ffc654; }
-  #capture kbd { font: 12px/1.4 system-ui, sans-serif; }
+  .primary:hover { background: #ffc654; }
+  .primary:disabled { opacity: .6; cursor: default; }
+  .primary :is(kbd, small) { font: 12px/1.4 system-ui, sans-serif; }
 
   .card { border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
   .row {
@@ -81,6 +82,8 @@
   label.row:has([type=checkbox]) { cursor: pointer; }
   .note, .bad { flex-basis: 100%; margin: 0; color: var(--soft); font-size: 12px; }
   .bad { color: var(--bad); }
+  .status { margin-top: 8px; }
+  .note p { margin: 0 0 8px; }
 
   .choices { display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--field); }
   .choices label { position: relative; }
@@ -143,6 +146,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>
       Chụp màn hình
     </button>
+    <button type="button" data-tool="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v6h6M12 12v6M9 15l3 3 3-3"/></svg>
+      Lưu trang
+    </button>
     <button type="button" data-tool="facebook">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
       Facebook
@@ -160,8 +167,8 @@
     </header>
 
     <div>
-      <button id="capture" type="button">Chụp trang này <kbd id="shortcut"></kbd></button>
-      <p id="capture-error" class="bad" role="alert" style="margin-top: 8px" hidden></p>
+      <button id="capture" class="primary" type="button">Chụp trang này <kbd id="shortcut"></kbd></button>
+      <p id="capture-error" class="bad status" role="alert" hidden></p>
     </div>
 
     <div>
@@ -213,6 +220,37 @@
         </label>
         <label class="row">Hiện gợi ý thao tác <input type="checkbox" role="switch" name="showHint"></label>
       </div>
+    </div>
+  </section>
+
+  <section class="tool" id="page" hidden>
+    <header><h1>Lưu trang</h1></header>
+
+    <div>
+      <button id="save-page" class="primary" type="button">Lưu trang này <small>một file HTML</small></button>
+      <p id="page-status" class="note status" role="status" hidden></p>
+      <p id="page-error" class="bad status" role="alert" hidden></p>
+    </div>
+
+    <div class="card">
+      <label class="row">
+        Hỏi nơi lưu mỗi lần <input type="checkbox" role="switch" name="pageAskWhere">
+      </label>
+      <label class="row" data-when="fixed-page-folder">
+        Thư mục lưu
+        <span class="folder"><span>Downloads /</span>
+          <input type="text" name="pageFolder" spellcheck="false" autocomplete="off" aria-describedby="page-folder-error"></span>
+        <span id="page-folder-error" class="bad" role="alert" hidden>
+          Chrome chỉ cho lưu bên trong Downloads. Muốn lưu chỗ khác, hãy bật “Hỏi nơi lưu mỗi lần”.
+        </span>
+      </label>
+    </div>
+
+    <div class="note">
+      <p>Giữ đúng những gì trang đang hiện, gồm cả canvas và dữ liệu đã tải, mở lại được khi không có mạng.
+        Có thể gọi nhanh bằng chuột phải trên trang.</p>
+      <p>Phần chưa cuộn tới có thể chưa được trang tải về, nên sẽ không có trong file.
+        File chứa nội dung tài khoản đang đăng nhập, hãy cân nhắc trước khi gửi cho người khác.</p>
     </div>
   </section>
 

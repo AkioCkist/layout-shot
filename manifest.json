@@ -1,17 +1,23 @@
 {
   "manifest_version": 3,
   "name": "Akio Chrome Extension",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "author": "Trần Ngọc Quân",
   "homepage_url": "https://github.com/AkioCkist/AkioChromeExtension",
-  "description": "Chụp ảnh theo phần tử trên trang web, và ẩn bình luận khi xem ảnh Facebook.",
+  "description": "Chụp ảnh theo phần tử, lưu trang thành một file HTML, và ẩn bình luận khi xem ảnh Facebook.",
   "minimum_chrome_version": "127",
   "permissions": [
     "activeTab",
     "scripting",
     "clipboardWrite",
     "downloads",
-    "storage"
+    "storage",
+    "contextMenus",
+    "offscreen",
+    "pageCapture"
+  ],
+  "host_permissions": [
+    "<all_urls>"
   ],
   "background": {
     "service_worker": "background.js"
